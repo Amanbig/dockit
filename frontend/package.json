@@ -20,7 +20,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
-    "lucide-react": "^1.78.0",
+    "lucide-react": "^1.82.0",
     "marked": "^18.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
