@@ -1,4 +1,5 @@
 name: dockit
+title: Dockit
 base: core24
 adopt-info: dockit
 summary: Cross-Platform Docker & Podman Desktop Manager
@@ -9,6 +10,11 @@ description: |
   Featuring live metric sparklines, interactive terminal drawer, storage cleaner,
   and 1-click runtime management.
 icon: gui/dockit.png
+license: Apache-2.0
+contact: mailto:amanpreetsinghjhiwant@outlook.com
+website: https://github.com/Amanbig/dockit
+source-code: https://github.com/Amanbig/dockit
+issues: https://github.com/Amanbig/dockit/issues
 
 grade: stable
 confinement: strict
