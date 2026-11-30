@@ -61,7 +61,9 @@ export default function ContainersView({
   onBatchStart,
   onBatchStop,
   onBatchRestart,
-  onBatchRemove
+  onBatchRemove,
+  preselectedImage,
+  onClearPreselectedImage
 }) {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -111,6 +113,18 @@ export default function ContainersView({
     volume: '',
     restartPolicy: 'no'
   });
+
+  useEffect(() => {
+    if (preselectedImage) {
+      setCreateForm(prev => ({
+        ...prev,
+        image: preselectedImage,
+        name: ''
+      }));
+      setShowCreateModal(true);
+      if (onClearPreselectedImage) onClearPreselectedImage();
+    }
+  }, [preselectedImage, onClearPreselectedImage]);
 
   // Extract unique repo tags from locally available images
   const availableImageTags = React.useMemo(() => {

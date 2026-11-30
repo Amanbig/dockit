@@ -13,7 +13,8 @@ import {
   ChevronUp,
   ChevronDown,
   Maximize2,
-  Minimize2
+  Minimize2,
+  Download
 } from 'lucide-react';
 
 export function highlightLogMatches(text, query, getMatchIndex, activeMatchIndex, prefix = 'log') {
@@ -220,6 +221,21 @@ export default function LogsModal({ isOpen, containerId, containerName, onClose,
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const downloadLogs = () => {
+    const content = filteredLines.length > 0 ? filteredLines.join('\n') : logs;
+    if (!content) return;
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const safeName = (containerName || containerId?.slice(0, 12) || 'container').replace(/[^a-zA-Z0-9._-]/g, '_');
+    a.download = `${safeName}-logs.log`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div 
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-in fade-in duration-150"
@@ -245,6 +261,14 @@ export default function LogsModal({ isOpen, containerId, containerName, onClose,
             </h3>
           </div>
           <div className="flex items-center gap-2">
+            <button
+              onClick={downloadLogs}
+              disabled={!logs}
+              className="p-1.5 text-slate-400 hover:text-cyan-400 hover:bg-slate-800 rounded-lg transition disabled:opacity-40 cursor-pointer"
+              title="Download Logs (.log)"
+            >
+              <Download className="w-4 h-4" />
+            </button>
             <button
               onClick={copyToClipboard}
               className="p-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition"
