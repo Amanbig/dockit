@@ -147,8 +147,9 @@ export default function App() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [appConfig, setAppConfig] = useState(null);
   const [theme, setTheme] = useState('dark');
-  const [appVersion, setAppVersion] = useState(packageJson?.version || '0.9.7');
+  const [appVersion, setAppVersion] = useState(packageJson?.version || '0.9.8');
   const [activeComposeDir, setActiveComposeDir] = useState(null);
+  const [preselectedImageForRun, setPreselectedImageForRun] = useState(null);
 
   // Navigation layout style: 'sidebar' (contextual drilldown) vs 'tabs' (horizontal subtabs)
   const [navigationStyle, setNavigationStyle] = useState(() => {
@@ -1302,6 +1303,8 @@ export default function App() {
                     onBatchStop={handleBatchStopContainers}
                     onBatchRestart={handleBatchRestartContainers}
                     onBatchRemove={handleBatchRemoveContainers}
+                    preselectedImage={preselectedImageForRun}
+                    onClearPreselectedImage={() => setPreselectedImageForRun(null)}
                   />
                 )}
               </div>
@@ -1321,6 +1324,11 @@ export default function App() {
                   onBatchRemove={handleBatchRemoveImages}
                   onTag={handleTagImage}
                   onInspect={handleInspectImage}
+                  onRun={(imageTag) => {
+                    setPreselectedImageForRun(imageTag);
+                    setSelectedContainerId(null);
+                    setActiveTab('containers');
+                  }}
                 />
               </div>
             )}

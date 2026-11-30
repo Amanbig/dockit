@@ -10,7 +10,8 @@ import {
   Copy, 
   Check,
   RefreshCw,
-  X
+  X,
+  Play
 } from 'lucide-react';
 
 export default function ImagesView({
@@ -21,7 +22,8 @@ export default function ImagesView({
   onRemove,
   onBatchRemove,
   onTag,
-  onInspect
+  onInspect,
+  onRun
 }) {
   const [search, setSearch] = useState('');
   const [showPullModal, setShowPullModal] = useState(false);
@@ -375,6 +377,18 @@ export default function ImagesView({
                       </td>
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1">
+                          {onRun && (
+                            <button
+                              onClick={() => {
+                                const primary = tagList[0] && tagList[0] !== '<untagged>' ? tagList[0] : (img.id ? img.id.replace('sha256:', '').substring(0, 12) : '');
+                                onRun(primary);
+                              }}
+                              title={`Run container from ${tagList[0] || shortId}`}
+                              className="p-1.5 text-emerald-400 hover:bg-emerald-400/10 rounded-md transition-colors cursor-pointer"
+                            >
+                              <Play className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                           <button
                             onClick={() => setTagModal({ open: true, imageId: img.id, newTag: '' })}
                             title="Add Tag"

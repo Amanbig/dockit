@@ -1,31 +1,28 @@
-# Dockit v0.9.7 ⚡
+# Dockit v0.9.8 🚀
 
-Dockit **v0.9.7** introduces a dedicated **Developer Keyboard Shortcuts Cheatsheet Modal**, **Quick-Copy Actions** on container rows, and upgrades key container runtime and frontend dependencies (`moby/client` v0.6.3, `moby/api` v1.57.0, `@vitejs/plugin-react` v6.3.0, `lucide-react` v1.78.0, and `tailwind-merge` v3.7.1).
+Dockit **v0.9.8** adds **1-Click "Run Container from Image"** directly from the Images view, **Export Logs (`.log`)** from the Logs modal, and upgrades upstream frontend tooling and UI dependencies (`vite` 8.4.0, `lucide-react` 1.84.0, `shadcn` 4.23.1, `marked` 18.3.0, `@types/node` 26.6.11, and `@types/react` 19.3.3).
 
 ---
 
 ### ✨ What's New & Highlights
 
-#### ⌨️ Developer Keyboard Shortcuts & Cheatsheet Modal
-- **Instant Shortcuts Modal (`?` or `Shift+/`)**: Press <kbd>?</kbd> anywhere (outside inputs) or click the new **Help icon** in the header to open a comprehensive shortcut cheatsheet.
-- **Categorized Shortcuts**: Grouped into *Global & Navigation*, *Bottom Terminal Drawer*, and *Resource Workflows & Quick Actions*, complete with platform-aware key hints (<kbd>Ctrl</kbd> on Linux/Windows, <kbd>⌘</kbd> on macOS).
-- **Fuzzy Search Filter**: Quickly find shortcuts for terminal tabs, clearing screens, searching, and managing resources.
-- **Settings Integration**: Dedicated shortcut button in **Settings → About** for quick reference.
+#### ▶️ 1-Click "Run Container from Image"
+- **Direct Launch from Images View**: Every image row in the **Images** view now features a quick **▶ Run** button.
+- **Pre-Filled Creation Modal**: Clicking **▶ Run** automatically switches to the **Containers** view and opens the **Create Container** modal with the selected image tag pre-populated, eliminating manual copy-pasting.
 
-#### 📋 Quick-Copy on Container Rows
-- **1-Click Container ID Copy**: Hover over any container row in the main container table to instantly copy the full container ID to your clipboard.
-- **1-Click Image Tag Copy**: Hover over container image tags to copy the exact image name for fast terminal commands.
+#### 📥 Export & Download Container Logs (`.log`)
+- **Save Logs to Disk**: Added a **Download Logs (`.log`)** button in the **Logs Modal** header.
+- **Smart Export**: Saves either the full log stream or your currently filtered search/level results directly as `<container-name>-logs.log` for sharing or bug reports.
 
 #### 📦 Upstream Dependabot & Ecosystem Upgrades
-- **Docker/Moby Client**: Upgraded `github.com/moby/moby/client` from `0.6.2` to `0.6.3` (resolves #36).
-- **Docker/Moby API**: Upgraded `github.com/moby/moby/api` from `1.56.1` to `1.57.0` (resolves #35).
-- **Vite React Plugin**: Upgraded `@vitejs/plugin-react` from `5.2.0` to `6.3.0` (resolves #33).
-- **Lucide Icons**: Bumped `lucide-react` from `1.72.0` to `1.78.0` (resolves #34).
-- **Markdown Renderer**: Bumped `marked` from `18.2.0` to `18.2.1` (resolves #37).
-- **Tailwind Merge**: Bumped `tailwind-merge` from `3.7.0` to `3.7.1` (resolves #38).
+- **Vite Bundler**: Upgraded `vite` from `8.3.8` to `8.4.0` (resolves #41).
+- **Lucide Icons**: Upgraded `lucide-react` from `1.78.0` to `1.84.0` (resolves #45).
+- **UI Components**: Upgraded `shadcn` from `4.23.0` to `4.23.1` (resolves #43).
+- **Markdown Renderer**: Upgraded `marked` from `18.2.1` to `18.3.0`.
+- **TypeScript Definitions**: Upgraded `@types/node` to `26.6.11` (resolves #44) and `@types/react` to `19.3.3` (resolves #42).
 
 #### 🛡️ Snap Packaging Security Maintenance
-- Bumped snapcraft version configuration to `v0.9.7` for clean automated build & publish on Launchpad / Snapcraft online builds.
+- Bumped snapcraft version configuration to `v0.9.8` for clean automated build & publish on Canonical's Launchpad / Snapcraft online builds.
 
 ---
 
