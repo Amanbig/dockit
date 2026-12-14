@@ -7,7 +7,7 @@ require (
 	github.com/minio/selfupdate v0.6.0
 	github.com/moby/moby/api v1.57.0
 	github.com/moby/moby/client v0.6.3
-	github.com/wailsapp/wails/v2 v2.17.1
+	github.com/wailsapp/wails/v2 v2.17.2
 	gopkg.in/yaml.v3 v3.0.1
 )
 
