@@ -115,6 +115,8 @@ export function GetRegistryMetadata(arg1:string,arg2:string):Promise<registry.Im
 
 export function GetRegistryTags(arg1:string,arg2:string):Promise<Array<registry.Tag>>;
 
+export function GetReleaseNotes():Promise<string>;
+
 export function GetStartPlan(arg1:string):Promise<types.InstallPlan>;
 
 export function GetSystemInfo():Promise<runtime.SystemInfo>;

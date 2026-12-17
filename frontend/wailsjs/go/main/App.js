@@ -206,6 +206,10 @@ export function GetRegistryTags(arg1, arg2) {
   return window['go']['main']['App']['GetRegistryTags'](arg1, arg2);
 }
 
+export function GetReleaseNotes() {
+  return window['go']['main']['App']['GetReleaseNotes']();
+}
+
 export function GetStartPlan(arg1) {
   return window['go']['main']['App']['GetStartPlan'](arg1);
 }

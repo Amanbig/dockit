@@ -1,94 +1,51 @@
-import React, { useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { marked } from 'marked';
 import {
   Sparkles,
   X,
-  Terminal,
-  Tag,
-  Shield,
-  Play,
-  Download,
-  Keyboard,
-  Copy,
   ExternalLink,
   CheckCircle2,
-  Package
+  RefreshCw
 } from 'lucide-react';
 import { BrowserOpenURL } from '../../wailsjs/runtime/runtime';
+import { GetReleaseNotes } from '../../wailsjs/go/main/App';
 
-const RELEASE_HIGHLIGHTS = [
-  {
-    version: '0.9.9',
-    date: 'December 2026',
-    badge: 'Latest',
-    title: '1-Click Container Exec, Image Filters & Core Upgrades',
-    items: [
-      {
-        icon: Terminal,
-        color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
-        title: '1-Click Interactive Shell (Exec)',
-        desc: 'Running container rows now include a >_ Shell button to jump straight into an interactive PTY session.'
-      },
-      {
-        icon: Tag,
-        color: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/20',
-        title: 'Images Tagged & Dangling Filter',
-        desc: 'Filter local images by All, Tagged, or Dangling (<untagged>) with a live dangling count badge.'
-      },
-      {
-        icon: Package,
-        color: 'text-blue-400 bg-blue-500/10 border-blue-500/20',
-        title: 'Core Runtime & Bundler Updates',
-        desc: 'Upgraded Moby client v0.6.4, Moby API v1.57.1, Wails v2.17.3, Vite 8.4.4, and Lucide 1.94.0.'
-      },
-      {
-        icon: Sparkles,
-        color: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
-        title: "What's New Release Notes",
-        desc: 'Automatic post-update notification and in-app changelog modal so you never miss new features.'
-      }
-    ]
-  },
-  {
-    version: '0.9.8',
-    date: 'November 2026',
-    title: 'Run from Image & Log Export',
-    items: [
-      {
-        icon: Play,
-        color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
-        title: '1-Click Run Container from Image',
-        desc: 'Click ▶ Run on any image row to open the Create Container modal pre-filled with that image tag.'
-      },
-      {
-        icon: Download,
-        color: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/20',
-        title: 'Export Container Logs (.log)',
-        desc: 'Download full or filtered container logs directly to disk from the Logs modal.'
-      }
-    ]
-  },
-  {
-    version: '0.9.7',
-    date: 'November 2026',
-    title: 'Developer Shortcuts & Quick-Copy',
-    items: [
-      {
-        icon: Keyboard,
-        color: 'text-purple-400 bg-purple-500/10 border-purple-500/20',
-        title: 'Keyboard Shortcuts Cheatsheet (?)',
-        desc: 'Press ? anywhere or click the Help icon in the header to search all keyboard shortcuts.'
-      },
-      {
-        icon: Copy,
-        color: 'text-slate-300 bg-slate-800 border-slate-700',
-        title: 'Container Row Quick-Copy',
-        desc: 'Hover over container rows to copy full container IDs and image names in one click.'
-      }
-    ]
-  }
-];
+marked.setOptions({
+  gfm: true,
+  breaks: true,
+});
 
 export default function WhatsNewModal({ isOpen, onClose, appVersion = '0.9.9' }) {
+  const [markdown, setMarkdown] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+    const loadNotes = async () => {
+      setLoading(true);
+      try {
+        let notes = '';
+        if (typeof GetReleaseNotes === 'function') {
+          notes = await GetReleaseNotes();
+        } else if (window.go?.main?.App?.GetReleaseNotes) {
+          notes = await window.go.main.App.GetReleaseNotes();
+        }
+        if (!cancelled) {
+          setMarkdown(notes || `# Dockit v${String(appVersion).replace(/^v/, '')}\n\nRelease notes for the current installed version are available on GitHub.`);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setMarkdown(`# Dockit v${String(appVersion).replace(/^v/, '')}\n\nFailed to load local release notes: ${err}`);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    loadNotes();
+    return () => { cancelled = true; };
+  }, [isOpen, appVersion]);
+
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e) => {
@@ -98,14 +55,32 @@ export default function WhatsNewModal({ isOpen, onClose, appVersion = '0.9.9' })
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
+  const renderedHtml = useMemo(() => {
+    if (!markdown) return '';
+    try {
+      return marked.parse(markdown);
+    } catch {
+      return '';
+    }
+  }, [markdown]);
+
   if (!isOpen) return null;
 
-  const openReleases = () => {
-    const url = 'https://github.com/Amanbig/dockit/releases';
+  const openExternal = (url) => {
     if (typeof BrowserOpenURL === 'function') BrowserOpenURL(url);
     else if (window.runtime?.BrowserOpenURL) window.runtime.BrowserOpenURL(url);
     else window.open(url, '_blank');
   };
+
+  const handleMarkdownClick = (e) => {
+    const anchor = e.target.closest('a');
+    if (anchor && anchor.href) {
+      e.preventDefault();
+      openExternal(anchor.href);
+    }
+  };
+
+  const cleanVersion = String(appVersion).replace(/^v/, '');
 
   return (
     <div
@@ -124,12 +99,12 @@ export default function WhatsNewModal({ isOpen, onClose, appVersion = '0.9.9' })
             </div>
             <div>
               <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-                What&apos;s New in Dockit
+                Release Notes
                 <span className="text-[11px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-mono font-semibold">
-                  v{String(appVersion).replace(/^v/, '')}
+                  v{cleanVersion}
                 </span>
               </h2>
-              <p className="text-xs text-slate-400">Recent features, developer UX upgrades, and improvements</p>
+              <p className="text-xs text-slate-400">Changes included in your currently installed version</p>
             </div>
           </div>
           <button
@@ -141,56 +116,30 @@ export default function WhatsNewModal({ isOpen, onClose, appVersion = '0.9.9' })
           </button>
         </div>
 
-        {/* Scrollable Release Sections */}
-        <div className="p-6 overflow-y-auto space-y-6 flex-1">
-          {RELEASE_HIGHLIGHTS.map((release) => (
-            <div key={release.version} className="space-y-3">
-              <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-slate-100 bg-slate-800 px-2 py-0.5 rounded-md border border-slate-700">
-                    v{release.version}
-                  </span>
-                  <span className="text-xs font-semibold text-slate-200">{release.title}</span>
-                  {release.badge && (
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">
-                      {release.badge}
-                    </span>
-                  )}
-                </div>
-                <span className="text-[11px] text-slate-500">{release.date}</span>
-              </div>
-
-              <div className="grid grid-cols-1 gap-2.5">
-                {release.items.map((item, idx) => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={idx}
-                      className="flex items-start gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 hover:border-slate-700/80 transition"
-                    >
-                      <div className={`p-2 rounded-lg border shrink-0 mt-0.5 ${item.color}`}>
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="text-xs font-semibold text-slate-100">{item.title}</h4>
-                        <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">{item.desc}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+        {/* Scrollable Release Notes Content */}
+        <div className="p-6 overflow-y-auto flex-1">
+          {loading ? (
+            <div className="flex items-center justify-center py-12 gap-2 text-xs text-slate-400">
+              <RefreshCw className="w-4 h-4 animate-spin text-cyan-400" />
+              <span>Loading release notes...</span>
             </div>
-          ))}
+          ) : (
+            <div
+              className="readme-markdown max-w-full overflow-x-auto text-xs text-slate-300 leading-relaxed select-text"
+              onClick={handleMarkdownClick}
+              dangerouslySetInnerHTML={{ __html: renderedHtml }}
+            />
+          )}
         </div>
 
         {/* Footer */}
         <div className="px-6 py-3.5 border-t border-slate-800 bg-slate-950/50 flex items-center justify-between">
           <button
             type="button"
-            onClick={openReleases}
+            onClick={() => openExternal(`https://github.com/Amanbig/dockit/releases/tag/v${cleanVersion}`)}
             className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-cyan-400 transition cursor-pointer"
           >
-            <span>Full Changelog on GitHub</span>
+            <span>View v{cleanVersion} on GitHub</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </button>
           <button

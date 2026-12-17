@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	_ "embed"
 	"fmt"
 	"io"
 	"os/exec"
@@ -233,9 +234,17 @@ func (a *App) GetSystemVersion() (*runtime.SystemVersion, error) {
 	return rt.Version(ctx)
 }
 
+//go:embed RELEASE_NOTES.md
+var releaseNotesMD string
+
 // GetAppVersion returns the current application version string.
 func (a *App) GetAppVersion() string {
 	return version.Version
+}
+
+// GetReleaseNotes returns the embedded release notes markdown for the current installed version.
+func (a *App) GetReleaseNotes() string {
+	return releaseNotesMD
 }
 
 // CheckForAppUpdate checks GitHub for newer releases and download assets.
