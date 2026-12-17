@@ -37,6 +37,7 @@ export default function CommandPalette({
   onRefresh,
   onCheckUpdates,
   onOpenInstaller,
+  onOpenWhatsNew,
   onContainerAction,
   onInspectImage,
   onInspectVolume,
@@ -201,6 +202,14 @@ export default function CommandPalette({
         keywords: ['update', 'version', 'upgrade', 'release'],
         action: onCheckUpdates
       },
+      ...(onOpenWhatsNew ? [{
+        id: 'action-whats-new',
+        title: "What's New / Release Notes",
+        subtitle: 'View recent features, improvements, and changelog',
+        icon: Sparkles,
+        keywords: ['release', 'notes', 'changelog', 'whats new', 'features'],
+        action: onOpenWhatsNew
+      }] : []),
       {
         id: 'action-installer',
         title: 'Open Installer & Engines Guide',

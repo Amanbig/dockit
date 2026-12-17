@@ -16,6 +16,7 @@ import InspectModal from './components/InspectModal';
 import InstallerModal from './components/InstallerModal';
 import CommandPalette from './components/CommandPalette';
 import ShortcutsModal from './components/ShortcutsModal';
+import WhatsNewModal from './components/WhatsNewModal';
 import ConfirmModal from './components/ConfirmModal';
 import ErrorBoundary from './components/ErrorBoundary';
 import { ToastContainer, formatEngineError } from './components/Toast';
@@ -147,7 +148,7 @@ export default function App() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [appConfig, setAppConfig] = useState(null);
   const [theme, setTheme] = useState('dark');
-  const [appVersion, setAppVersion] = useState(packageJson?.version || '0.9.8');
+  const [appVersion, setAppVersion] = useState(packageJson?.version || '0.9.9');
   const [activeComposeDir, setActiveComposeDir] = useState(null);
   const [preselectedImageForRun, setPreselectedImageForRun] = useState(null);
 
@@ -256,6 +257,23 @@ export default function App() {
   const [isCheckingUpdate, setIsCheckingUpdate] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const [showWhatsNew, setShowWhatsNew] = useState(false);
+  const [showWhatsNewToast, setShowWhatsNewToast] = useState(() => {
+    try {
+      const current = (packageJson?.version || '0.9.9').replace(/^v/, '');
+      const lastSeen = localStorage.getItem('dockit:last_seen_version');
+      return lastSeen !== current;
+    } catch {
+      return false;
+    }
+  });
+  const dismissWhatsNewToast = useCallback((openModal = false) => {
+    setShowWhatsNewToast(false);
+    try {
+      localStorage.setItem('dockit:last_seen_version', String(appVersion).replace(/^v/, ''));
+    } catch {}
+    if (openModal) setShowWhatsNew(true);
+  }, [appVersion]);
   const [toasts, setToasts] = useState([]);
   const [confirmModal, setConfirmModal] = useState({
     isOpen: false,
@@ -310,6 +328,8 @@ export default function App() {
       } else if (e.key === 'Escape') {
         if (confirmModal.isOpen) {
           handleConfirmModalAction(false);
+        } else if (showWhatsNew) {
+          setShowWhatsNew(false);
         } else if (showShortcuts) {
           setShowShortcuts(false);
         } else if (commandPaletteOpen) {
@@ -327,7 +347,7 @@ export default function App() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [commandPaletteOpen, showShortcuts, inspectModal.open, logsModal.open, updateModalOpen, showInstaller, confirmModal.isOpen, handleConfirmModalAction]);
+  }, [commandPaletteOpen, showShortcuts, showWhatsNew, inspectModal.open, logsModal.open, updateModalOpen, showInstaller, confirmModal.isOpen, handleConfirmModalAction]);
 
   // Apply theme to document root
   const applyThemeToDOM = async (t) => {
@@ -1299,6 +1319,10 @@ export default function App() {
                       setContainerSubTab('overview');
                       setSelectedContainerId(id);
                     }}
+                    onExec={(id) => {
+                      setContainerSubTab('terminal');
+                      setSelectedContainerId(id);
+                    }}
                     onBatchStart={handleBatchStartContainers}
                     onBatchStop={handleBatchStopContainers}
                     onBatchRestart={handleBatchRestartContainers}
@@ -1456,6 +1480,7 @@ export default function App() {
                   onCheckForUpdates={() => handleCheckForUpdates(true)}
                   isCheckingUpdates={isCheckingUpdate}
                   onOpenShortcuts={() => setShowShortcuts(true)}
+                  onOpenWhatsNew={() => dismissWhatsNewToast(true)}
                   onToast={addToast}
                 />
               </div>
@@ -1527,6 +1552,12 @@ export default function App() {
         onClose={() => setShowShortcuts(false)}
       />
 
+      <WhatsNewModal
+        isOpen={showWhatsNew}
+        onClose={() => setShowWhatsNew(false)}
+        appVersion={appVersion}
+      />
+
       <CommandPalette
         isOpen={commandPaletteOpen}
         onClose={() => setCommandPaletteOpen(false)}
@@ -1549,6 +1580,7 @@ export default function App() {
         onRefresh={refreshAll}
         onCheckUpdates={() => handleCheckForUpdates(true)}
         onOpenInstaller={() => setShowInstaller(true)}
+        onOpenWhatsNew={() => dismissWhatsNewToast(true)}
         onContainerAction={async (action, id, name) => {
           if (action === 'start') await handleStartContainer(id);
           else if (action === 'stop') await handleStopContainer(id);
@@ -1603,6 +1635,52 @@ export default function App() {
               className="flex items-center gap-1 px-3 py-1 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 text-xs font-bold shadow-sm shadow-cyan-500/20 hover:brightness-110 transition"
             >
               <span>View Update</span>
+              <ArrowRight className="w-3 h-3 stroke-[3]" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Non-intrusive "What's New" Release Notes Notification */}
+      {showWhatsNewToast && !showUpdateToast && !updateModalOpen && !showWhatsNew && (
+        <div className="fixed bottom-5 right-5 z-40 max-w-sm w-full bg-slate-900/95 border border-emerald-500/40 rounded-xl p-4 shadow-2xl shadow-emerald-500/15 backdrop-blur-md animate-in slide-in-from-bottom-5 duration-300">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                <Sparkles className="w-4 h-4" />
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-slate-100 flex items-center gap-1.5">
+                  Updated to Dockit
+                  <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-300 border border-emerald-800/60">
+                    v{String(appVersion).replace(/^v/, '')}
+                  </span>
+                </h4>
+                <p className="text-[11px] text-slate-400 mt-0.5 leading-snug">
+                  See the latest features, UX upgrades &amp; fixes.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => dismissWhatsNewToast(false)}
+              className="text-slate-400 hover:text-slate-200 p-0.5 transition cursor-pointer"
+              title="Dismiss"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <div className="mt-3 flex items-center justify-end gap-2">
+            <button
+              onClick={() => dismissWhatsNewToast(false)}
+              className="text-[11px] px-2.5 py-1 text-slate-400 hover:text-slate-200 transition cursor-pointer"
+            >
+              Dismiss
+            </button>
+            <button
+              onClick={() => dismissWhatsNewToast(true)}
+              className="flex items-center gap-1 px-3 py-1 rounded-lg bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 text-xs font-bold shadow-sm shadow-emerald-500/20 hover:brightness-110 transition cursor-pointer"
+            >
+              <span>Release Notes</span>
               <ArrowRight className="w-3 h-3 stroke-[3]" />
             </button>
           </div>
