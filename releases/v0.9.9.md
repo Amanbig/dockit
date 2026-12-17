@@ -6,6 +6,10 @@ Dockit **v0.9.9** delivers **1-Click Interactive Shell Exec** directly from runn
 
 ### ✨ What's New & Highlights
 
+#### ✨ "What's New" Release Notes Notification & Modal
+- **Post-Update Notification**: Automatically displays a non-intrusive bottom-right **"Updated to Dockit v0.9.9"** notification on first launch after upgrading.
+- **In-App Release Notes Modal**: Opens a clean, categorized changelog modal highlighting new features and upgrades — also accessible anytime from **Settings → About ("What's New")** or via the **Command Palette (`Ctrl+K`)**.
+
 #### 💻 1-Click Interactive Shell (Exec) on Container Rows
 - **Direct Terminal Jump**: Running container rows in the **Containers** table now feature a quick **`>_` Shell** action button alongside Logs and Inspect.
 - **Instant Attachment**: Clicking it navigates straight into the container's interactive PTY shell session without extra clicks.

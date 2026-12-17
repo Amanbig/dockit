@@ -18,7 +18,8 @@ import {
   PanelLeft,
   Layers,
   Heart,
-  Keyboard
+  Keyboard,
+  Sparkles
 } from 'lucide-react';
 import { BrowserOpenURL } from '../../wailsjs/runtime/runtime';
 
@@ -43,6 +44,7 @@ export default function SettingsView({
   isCheckingUpdates = false,
   onToast,
   onOpenShortcuts,
+  onOpenWhatsNew,
   navigationStyle = 'sidebar',
   onSetNavigationStyle
 }) {
@@ -398,6 +400,17 @@ export default function SettingsView({
                 <span className="px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 font-mono text-xs font-semibold">
                   v{appVersion.replace(/^v/, '')}
                 </span>
+                {onOpenWhatsNew && (
+                  <button
+                    type="button"
+                    onClick={onOpenWhatsNew}
+                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-xs font-medium transition-colors cursor-pointer"
+                    title="View What's New & Release Notes"
+                  >
+                    <Sparkles className="w-3 h-3 text-emerald-400" />
+                    <span>What&apos;s New</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={onCheckForUpdates}
