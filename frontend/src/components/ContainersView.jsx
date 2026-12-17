@@ -57,6 +57,7 @@ export default function ContainersView({
   onOpenLogs,
   onInspect,
   onSelectContainer,
+  onExec,
   onCreate,
   onBatchStart,
   onBatchStop,
@@ -815,6 +816,16 @@ export default function ContainersView({
                               <RotateCw className="w-3.5 h-3.5" />
                             )}
                           </button>
+
+                          {isRunning && onExec && (
+                            <button
+                              onClick={(e) => { e.stopPropagation(); onExec(c.id); }}
+                              title="Open Interactive Shell (Exec)"
+                              className="p-1.5 text-emerald-400 hover:bg-emerald-400/10 rounded-md transition-colors cursor-pointer"
+                            >
+                              <Terminal className="w-3.5 h-3.5" />
+                            </button>
+                          )}
 
                           <button
                             onClick={(e) => { e.stopPropagation(); onOpenLogs(c.id, c.name); }}

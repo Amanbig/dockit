@@ -147,7 +147,7 @@ export default function App() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [appConfig, setAppConfig] = useState(null);
   const [theme, setTheme] = useState('dark');
-  const [appVersion, setAppVersion] = useState(packageJson?.version || '0.9.8');
+  const [appVersion, setAppVersion] = useState(packageJson?.version || '0.9.9');
   const [activeComposeDir, setActiveComposeDir] = useState(null);
   const [preselectedImageForRun, setPreselectedImageForRun] = useState(null);
 
@@ -1297,6 +1297,10 @@ export default function App() {
                     onInspect={handleInspectContainer}
                     onSelectContainer={(id) => {
                       setContainerSubTab('overview');
+                      setSelectedContainerId(id);
+                    }}
+                    onExec={(id) => {
+                      setContainerSubTab('terminal');
                       setSelectedContainerId(id);
                     }}
                     onBatchStart={handleBatchStartContainers}

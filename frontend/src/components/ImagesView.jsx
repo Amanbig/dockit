@@ -26,6 +26,7 @@ export default function ImagesView({
   onRun
 }) {
   const [search, setSearch] = useState('');
+  const [tagFilter, setTagFilter] = useState('all'); // 'all' | 'tagged' | 'dangling'
   const [showPullModal, setShowPullModal] = useState(false);
   const [pullInput, setPullInput] = useState('');
   const [pulling, setPulling] = useState(false);
@@ -48,7 +49,16 @@ export default function ImagesView({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [showPullModal, tagModal.open]);
 
+  const isDanglingImage = (img) => {
+    const tags = img.repoTags || [];
+    return tags.length === 0 || tags.every(t => !t || t === '<untagged>' || t === '<none>:<none>');
+  };
+
+  const danglingCount = useMemo(() => images.filter(isDanglingImage).length, [images]);
+
   const filtered = images.filter(img => {
+    if (tagFilter === 'tagged' && isDanglingImage(img)) return false;
+    if (tagFilter === 'dangling' && !isDanglingImage(img)) return false;
     const tagsStr = (img.repoTags || []).join(' ');
     const idStr = img.id || '';
     return tagsStr.toLowerCase().includes(search.toLowerCase()) || idStr.toLowerCase().includes(search.toLowerCase());
@@ -161,7 +171,33 @@ export default function ImagesView({
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Tag filter pills */}
+          <div className="flex items-center bg-slate-950 border border-slate-800 rounded-lg p-0.5 text-[11px]">
+            {[
+              { id: 'all', label: 'All' },
+              { id: 'tagged', label: 'Tagged' },
+              { id: 'dangling', label: 'Dangling', count: danglingCount }
+            ].map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setTagFilter(tab.id)}
+                className={`px-2.5 py-1 rounded-md font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
+                  tagFilter === tab.id
+                    ? 'bg-slate-800 text-cyan-400 shadow-xs'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <span>{tab.label}</span>
+                {tab.count > 0 && (
+                  <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-400 font-mono">
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+
           {/* Search bar */}
           <div className="relative">
             <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
@@ -250,7 +286,7 @@ export default function ImagesView({
               <p className="empty-state-title">No images match your filter</p>
               <p className="empty-state-desc">Try checking for typos or searching by full image ID.</p>
               <button
-                onClick={() => setSearch('')}
+                onClick={() => { setSearch(''); setTagFilter('all'); }}
                 className="mt-2 flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-4 py-2 rounded-lg text-xs transition-all border border-slate-700 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
