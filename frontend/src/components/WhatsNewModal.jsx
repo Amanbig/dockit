@@ -15,7 +15,7 @@ marked.setOptions({
   breaks: true,
 });
 
-export default function WhatsNewModal({ isOpen, onClose, appVersion = '0.9.9' }) {
+export default function WhatsNewModal({ isOpen, onClose, appVersion = '0.9.10' }) {
   const [markdown, setMarkdown] = useState('');
   const [loading, setLoading] = useState(false);
 

@@ -10,7 +10,8 @@ For the active release currently being compiled or deployed, refer to the root [
 
 | Version | Release Date / Milestone | Highlights | Release Notes |
 | :--- | :--- | :--- | :---: |
-| **v0.9.9** | *Current* | 1-click container exec shell, Dangling/Tagged image filters, moby client v0.6.4 & api v1.57.1, Wails v2.17.3, Vite 8.4.4 | [v0.9.9.md](v0.9.9.md) |
+| **v0.9.10** | *Current* | Wails v2.17.8 security release, 0 npm vulnerabilities, Vite 8.4.6, Lucide 1.98.0, marked 18.4.5, Snap Wails CLI sync | [v0.9.10.md](v0.9.10.md) |
+| **v0.9.9** | December 2026 | Embedded release notes & What's New modal, 1-click container exec shell, Dangling/Tagged image filters, moby client v0.6.4 & api v1.57.1, Wails v2.17.3, Vite 8.4.4 | [v0.9.9.md](v0.9.9.md) |
 | **v0.9.8** | November 2026 | 1-Click Run container from Images view, Export Logs (`.log`), Vite 8.4.0, Lucide 1.84.0, Dependabot dependency upgrades | [v0.9.8.md](v0.9.8.md) |
 | **v0.9.7** | November 2026 | Keyboard shortcuts cheatsheet modal (`?`), container row quick-copy, moby client v0.6.3 & api v1.57.0, @vitejs/plugin-react v6.3.0 | [v0.9.7.md](v0.9.7.md) |
 | **v0.9.6** | November 2026 | Vite 8 upgrade, Wails v2.17.1 runtime, automated Discussions release announcements, native ESM config, dependency updates | [v0.9.6.md](v0.9.6.md) |
