@@ -39,7 +39,7 @@ export default function SettingsView({
   activeRuntime,
   theme,
   onSetTheme,
-  appVersion = '0.9.9',
+  appVersion = '0.9.10',
   onCheckForUpdates,
   isCheckingUpdates = false,
   onToast,

@@ -1,33 +1,22 @@
-# Dockit v0.9.9 ⚡
+# Dockit v0.9.10 🛡️
 
-Dockit **v0.9.9** delivers **1-Click Interactive Shell Exec** directly from running container rows, **Dangling / Tagged Image Filters** in the Images view, and upgrades core Go and frontend dependencies (`moby/client` v0.6.4, `moby/api` v1.57.1, `wails` v2.17.3, `vite` v8.4.4, `lucide-react` v1.94.0, and `marked` v18.4.2).
+Dockit **v0.9.10** is a security and maintenance release that upgrades the **Wails** desktop runtime to **`v2.17.8`**, resolves **3 moderate frontend advisories**, and updates core tooling and UI dependencies (`vite` 8.4.6, `@vitejs/plugin-react` 6.4.0, `lucide-react` 1.98.0, `marked` 18.4.5, `@base-ui/react` 1.10.0, and `@hugeicons/core-free-icons` 4.5.2).
 
 ---
 
 ### ✨ What's New & Highlights
 
-#### ✨ "What's New" Release Notes Notification & Modal
-- **Post-Update Notification**: Automatically displays a non-intrusive bottom-right **"Updated to Dockit v0.9.9"** notification on first launch after upgrading.
-- **In-App Release Notes Modal**: Opens a clean, categorized changelog modal highlighting new features and upgrades — also accessible anytime from **Settings → About ("What's New")** or via the **Command Palette (`Ctrl+K`)**.
+#### 🛡️ Security & Advisory Fixes
+- **Wails Security Release (`v2.17.8`)**: Upgraded `github.com/wailsapp/wails/v2` from `2.17.3` to `2.17.8` (supersedes Dependabot #59 `2.17.4`), bringing upstream security dependency fixes including `github.com/labstack/echo/v4` `v4.16.1` ➔ `v4.16.3`.
+- **Frontend Audit Clean-up (`0 vulnerabilities`)**: Resolved 3 moderate `npm audit` advisories affecting `minimatch`, `@isaacs/nonrecursive-glob-match`, `postcss-selector-parser`, and `brace-expansion`.
 
-#### 💻 1-Click Interactive Shell (Exec) on Container Rows
-- **Direct Terminal Jump**: Running container rows in the **Containers** table now feature a quick **`>_` Shell** action button alongside Logs and Inspect.
-- **Instant Attachment**: Clicking it navigates straight into the container's interactive PTY shell session without extra clicks.
+#### 📦 Dependabot & Ecosystem Upgrades
+- **Vite & React Plugin**: Upgraded `vite` from `8.4.4` to `8.4.6` (resolves #64) and `@vitejs/plugin-react` from `6.3.1` to `6.4.0` (resolves #60).
+- **Icons & Markdown**: Upgraded `lucide-react` from `1.94.0` to `1.98.0` (supersedes #63 `1.96.0`), `@hugeicons/core-free-icons` from `4.5.0` to `4.5.2` (supersedes #62 `4.5.1`), and `marked` from `18.4.2` to `18.4.5`.
+- **UI Primitives**: Upgraded `@base-ui/react` from `1.9.0` to `1.10.0` (resolves #61).
 
-#### 🏷️ Images View: Tagged & Dangling Filter Bar
-- **Instant Filter Pills**: Filter local images between **All**, **Tagged**, and **Dangling** (`<untagged>`) layers with one click.
-- **Dangling Count Badge**: Automatically highlights how many untagged dangling images are taking up disk space so you can select and clean them up quickly.
-
-#### 📦 Upstream Dependabot & Ecosystem Upgrades
-- **Docker/Moby Client**: Upgraded `github.com/moby/moby/client` from `0.6.3` to `0.6.4` (resolves #56).
-- **Docker/Moby API**: Upgraded `github.com/moby/moby/api` from `1.57.0` to `1.57.1` (resolves #55).
-- **Wails Framework**: Upgraded `github.com/wailsapp/wails/v2` from `2.17.1` to `2.17.3` (resolves #54).
-- **Vite & React Plugin**: Upgraded `vite` to `8.4.4` (resolves #52) and `@vitejs/plugin-react` to `6.3.1` (resolves #53).
-- **UI & Markdown**: Upgraded `lucide-react` to `1.94.0` (resolves #50), `marked` to `18.4.2` (resolves #49), `tailwind-merge` to `3.7.3` (resolves #51), `shadcn` to `4.24.1`, `@hugeicons/react` to `1.1.11`, `@hugeicons/core-free-icons` to `4.5.0`, `@fontsource-variable/figtree` to `5.3.1`, and `tw-animate-css` to `1.5.0`.
-- **TypeScript Definitions**: Upgraded `@types/node` to `26.6.12` and `@types/react` to `19.3.4`.
-
-#### 🛡️ Snap Packaging Maintenance
-- Bumped snapcraft version configuration to `v0.9.9` and Wails CLI builder to `v2.17.3`.
+#### 🔧 Snap Packaging Maintenance
+- Synced `snap/snapcraft.yaml` fallback version to `0.9.10` and Wails CLI builder to `v2.17.8` for clean Launchpad / Snapcraft online builds against the latest Ubuntu `core24` archive.
 
 ---
 

@@ -148,7 +148,7 @@ export default function App() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [appConfig, setAppConfig] = useState(null);
   const [theme, setTheme] = useState('dark');
-  const [appVersion, setAppVersion] = useState(packageJson?.version || '0.9.9');
+  const [appVersion, setAppVersion] = useState(packageJson?.version || '0.9.10');
   const [activeComposeDir, setActiveComposeDir] = useState(null);
   const [preselectedImageForRun, setPreselectedImageForRun] = useState(null);
 
@@ -260,7 +260,7 @@ export default function App() {
   const [showWhatsNew, setShowWhatsNew] = useState(false);
   const [showWhatsNewToast, setShowWhatsNewToast] = useState(() => {
     try {
-      const current = (packageJson?.version || '0.9.9').replace(/^v/, '');
+      const current = (packageJson?.version || '0.9.10').replace(/^v/, '');
       const lastSeen = localStorage.getItem('dockit:last_seen_version');
       return lastSeen !== current;
     } catch {
