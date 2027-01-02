@@ -6,9 +6,54 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"sync"
+	"time"
 
 	"dockit/internal/installer/types"
+	"dockit/internal/procutil"
+	dockerclient "dockit/internal/runtime/docker"
+	podmanclient "dockit/internal/runtime/podman"
 )
+
+var (
+	versionCacheMu sync.RWMutex
+	versionCache   = map[string]string{}
+)
+
+func hiddenCommand(ctx context.Context, name string, args ...string) *exec.Cmd {
+	cmd := exec.CommandContext(ctx, name, args...)
+	procutil.HideWindow(cmd)
+	return cmd
+}
+
+func cachedVersion(ctx context.Context, binPath string) string {
+	versionCacheMu.RLock()
+	if v, ok := versionCache[binPath]; ok {
+		versionCacheMu.RUnlock()
+		return v
+	}
+	versionCacheMu.RUnlock()
+
+	out, err := hiddenCommand(ctx, binPath, "--version").Output()
+	if err != nil {
+		return ""
+	}
+	version := strings.TrimSpace(string(out))
+	if version != "" {
+		versionCacheMu.Lock()
+		versionCache[binPath] = version
+		versionCacheMu.Unlock()
+	}
+	return version
+}
+
+func formatCmdErr(err error, output []byte) error {
+	trimmed := strings.TrimSpace(string(output))
+	if trimmed == "" {
+		return err
+	}
+	return fmt.Errorf("%w: %s", err, trimmed)
+}
 
 var _ types.Provider = (*Provider)(nil)
 
@@ -134,9 +179,9 @@ func (p *Provider) Install(ctx context.Context, targetRuntime string, progressCb
 			progressCb(i+1, total, fmt.Sprintf("Step %d/%d: %s", i+1, total, step.Title))
 		}
 
-		cmd := exec.CommandContext(ctx, "powershell", "-Command", step.Command)
-		if err := cmd.Run(); err != nil {
-			return fmt.Errorf("step %q failed: %w", step.Title, err)
+		cmd := hiddenCommand(ctx, "powershell", "-Command", step.Command)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			return fmt.Errorf("step %q failed: %w", step.Title, formatCmdErr(err, out))
 		}
 	}
 
@@ -189,11 +234,17 @@ func (p *Provider) GetStartPlan(targetRuntime string) (*types.InstallPlan, error
 func (p *Provider) StartEngine(ctx context.Context, targetRuntime string) error {
 	switch strings.ToLower(targetRuntime) {
 	case "docker":
-		cmd := exec.CommandContext(ctx, "powershell", "-Command", "Start-Process 'C:\\Program Files\\Docker\\Docker\\Docker Desktop.exe'")
-		return cmd.Run()
+		cmd := hiddenCommand(ctx, "powershell", "-Command", "Start-Process 'C:\\Program Files\\Docker\\Docker\\Docker Desktop.exe'")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			return formatCmdErr(err, out)
+		}
+		return nil
 	case "podman":
-		cmd := exec.CommandContext(ctx, "podman", "machine", "start")
-		return cmd.Run()
+		cmd := hiddenCommand(ctx, "podman", "machine", "start")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			return formatCmdErr(err, out)
+		}
+		return nil
 	default:
 		return fmt.Errorf("unsupported runtime %q for Windows", targetRuntime)
 	}
@@ -217,11 +268,21 @@ func detectDocker(ctx context.Context) types.RuntimeStatus {
 
 	status.Installed = true
 	if binPath != "" {
-		if out, err := exec.CommandContext(ctx, binPath, "--version").Output(); err == nil {
-			status.Version = strings.TrimSpace(string(out))
-		}
+		status.Version = cachedVersion(ctx, binPath)
+	}
 
-		if err := exec.CommandContext(ctx, binPath, "info").Run(); err == nil {
+	pingCtx, cancel := context.WithTimeout(ctx, 1500*time.Millisecond)
+	client, pingErr := dockerclient.NewClient(pingCtx)
+	cancel()
+	if pingErr == nil {
+		_ = client.Close()
+		status.Running = true
+		status.Message = "Docker Desktop is active"
+		return status
+	}
+
+	if binPath != "" {
+		if err := hiddenCommand(ctx, binPath, "info").Run(); err == nil {
 			status.Running = true
 			status.Message = "Docker Desktop is active"
 			return status
@@ -245,13 +306,21 @@ func detectPodman(ctx context.Context) types.RuntimeStatus {
 	}
 
 	status.Installed = true
-	if out, err := exec.CommandContext(ctx, binPath, "--version").Output(); err == nil {
-		status.Version = strings.TrimSpace(string(out))
-	}
+	status.Version = cachedVersion(ctx, binPath)
 
-	if err := exec.CommandContext(ctx, binPath, "info").Run(); err == nil {
+	pingCtx, cancel := context.WithTimeout(ctx, 1500*time.Millisecond)
+	client, pingErr := podmanclient.NewClient(pingCtx)
+	cancel()
+	if pingErr == nil {
+		_ = client.Close()
 		status.Running = true
 		status.Message = "Podman machine is active"
+		return status
+	}
+
+	if err := hiddenCommand(ctx, binPath, "info").Run(); err == nil {
+		status.Running = false
+		status.Message = "Podman machine is running, but Dockit could not connect to its API pipe or SSH socket (try: podman machine stop && podman machine start)"
 		return status
 	}
 

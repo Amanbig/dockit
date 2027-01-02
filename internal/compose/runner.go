@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"os/exec"
 	"strings"
+
+	"dockit/internal/procutil"
 )
 
 // Runner manages executing Docker or Podman Compose commands.
@@ -46,6 +48,7 @@ func (r *Runner) Run(ctx context.Context, workingDir string, composeFile string,
 	args = append(args, extraArgs...)
 
 	cmd := exec.CommandContext(ctx, r.binary, args...)
+	procutil.HideWindow(cmd)
 	if workingDir != "" {
 		cmd.Dir = workingDir
 	}

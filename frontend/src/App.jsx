@@ -145,6 +145,8 @@ export default function App() {
   activeRuntimeRef.current = activeRuntime;
   const runtimesStatusRef = useRef(runtimesStatus);
   runtimesStatusRef.current = runtimesStatus;
+  const isReconnectingRef = useRef(false);
+  const lastReconnectAttemptRef = useRef(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [appConfig, setAppConfig] = useState(null);
   const [theme, setTheme] = useState('dark');
@@ -421,7 +423,27 @@ export default function App() {
             setSystemInfo(null);
           }
           if (metrics?.status === 'fulfilled' && metrics.value) setHostMetrics(metrics.value);
-          if (runtimes?.status === 'fulfilled' && runtimes.value) setRuntimesStatus(runtimes.value);
+          if (runtimes?.status === 'fulfilled' && runtimes.value) {
+            setRuntimesStatus(runtimes.value);
+            const targetRt = rt?.status === 'fulfilled' && rt.value ? rt.value : activeRuntimeRef.current;
+            if (
+              targetRt &&
+              targetRt !== 'none' &&
+              runtimes.value[targetRt]?.running &&
+              info?.status === 'rejected' &&
+              !isReconnectingRef.current &&
+              Date.now() - lastReconnectAttemptRef.current > 5000
+            ) {
+              isReconnectingRef.current = true;
+              lastReconnectAttemptRef.current = Date.now();
+              SwitchRuntime(targetRt)
+                .then(() => refreshAll())
+                .catch(() => {})
+                .finally(() => {
+                  isReconnectingRef.current = false;
+                });
+            }
+          }
           if (cList?.status === 'fulfilled' && Array.isArray(cList.value)) {
             setContainers(cList.value);
           } else {
@@ -494,7 +516,9 @@ export default function App() {
             if (st) {
               setRuntimesStatus(st);
               if (st[currentRt]?.running) {
-                refreshAll();
+                SwitchRuntime(currentRt)
+                  .catch(() => {})
+                  .finally(() => refreshAll());
               }
             }
           }).catch(() => {});
@@ -506,14 +530,22 @@ export default function App() {
       }).catch(() => {});
     }, 4000);
 
-    // Auto-sync state immediately whenever user switches back to Dockit
-    const handleFocus = () => {
+    // Auto-sync state when user switches back to Dockit, throttled to avoid duplicate focus+visibility scans
+    let lastFocusRefresh = 0;
+    const triggerFocusRefresh = () => {
+      const now = Date.now();
+      if (now - lastFocusRefresh < 4000) return;
+      lastFocusRefresh = now;
       refreshAll();
+    };
+
+    const handleFocus = () => {
+      triggerFocusRefresh();
     };
 
     const handleVisibilityChange = () => {
       if (typeof document !== 'undefined' && !document.hidden) {
-        refreshAll();
+        triggerFocusRefresh();
       }
     };
 
@@ -585,6 +617,7 @@ export default function App() {
     setIsStartingEngine(true);
     try {
       await StartRuntime(activeRuntime);
+      await SwitchRuntime(activeRuntime).catch(() => {});
       addToast(`${activeRuntime === 'podman' ? 'Podman' : 'Docker'} engine started successfully!`, 'success');
       await refreshAll();
     } catch (err) {
@@ -1399,6 +1432,7 @@ export default function App() {
               >
                 <CleanupView
                   activeRuntime={activeRuntime}
+                  isConnected={Boolean(systemInfo)}
                 />
               </div>
             )}
