@@ -4,9 +4,12 @@ package terminal
 
 import (
 	"os/exec"
+
+	"dockit/internal/procutil"
 )
 
 func setSysProcAttr(cmd *exec.Cmd) {
+	procutil.HideWindow(cmd)
 }
 
 func killProcessGroup(cmd *exec.Cmd) {

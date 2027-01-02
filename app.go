@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os/exec"
+	goruntime "runtime"
 	"strings"
 	"sync"
 	"time"
@@ -842,6 +843,9 @@ func (a *App) SetAutoCheckUpdates(enabled bool) error {
 // GetSystemTheme queries host OS desktop settings (e.g. Cinnamon, GNOME, FreeDesktop portal)
 // to accurately determine if the user has a dark theme active.
 func (a *App) GetSystemTheme() string {
+	if goruntime.GOOS != "linux" {
+		return "dark"
+	}
 	// 1. Check org.gnome.desktop.interface color-scheme
 	if out, err := exec.Command("gsettings", "get", "org.gnome.desktop.interface", "color-scheme").Output(); err == nil {
 		s := strings.Trim(strings.TrimSpace(string(out)), "'\"")

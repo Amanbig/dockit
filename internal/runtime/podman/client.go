@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	goruntime "runtime"
 	"strconv"
+	"strings"
 
 	"dockit/internal/runtime"
 	"dockit/internal/runtime/engine"
@@ -18,6 +19,21 @@ var _ runtime.Runtime = (*Client)(nil)
 // Client implements runtime.Runtime for Podman by wrapping the shared container Engine.
 type Client struct {
 	*engine.Engine
+	cleanup func() error
+}
+
+// Close closes the underlying API client and any SSH transport associated with it.
+func (c *Client) Close() error {
+	var err error
+	if c.Engine != nil {
+		err = c.Engine.Close()
+	}
+	if c.cleanup != nil {
+		if cErr := c.cleanup(); err == nil {
+			err = cErr
+		}
+	}
+	return err
 }
 
 // FindSocket searches standard Podman socket locations across OS platforms.
@@ -71,7 +87,17 @@ func FindSocket() string {
 }
 
 // NewClient initializes a new Podman client connecting via its Docker-compatible socket.
+// On Windows, if the default named pipe is unavailable, it falls back to the default
+// Podman machine SSH connection.
 func NewClient(ctx context.Context) (*Client, error) {
+	explicitHost := os.Getenv("CONTAINER_HOST")
+	if explicitHost == "" {
+		explicitHost = os.Getenv("DOCKER_HOST")
+	}
+	if strings.HasPrefix(strings.ToLower(explicitHost), "ssh://") {
+		return newSSHClient(ctx, &podmanConnection{URI: explicitHost})
+	}
+
 	sock := FindSocket()
 	if sock == "" {
 		return nil, fmt.Errorf("podman socket not found (podman service is not running or not installed)")
@@ -82,7 +108,26 @@ func NewClient(ctx context.Context) (*Client, error) {
 		client.WithAPIVersionNegotiation(),
 	}
 
-	return NewClientWithOpts(ctx, opts...)
+	c, err := NewClientWithOpts(ctx, opts...)
+	if err == nil {
+		return c, nil
+	}
+
+	if goruntime.GOOS == "windows" && explicitHost == "" {
+		if conn, connErr := loadDefaultSSHConnection(ctx, false); connErr == nil {
+			if sshClient, sshErr := newSSHClient(ctx, conn); sshErr == nil {
+				return sshClient, nil
+			}
+			// Connection list may be stale after a machine restart; refresh once.
+			if refreshed, rErr := loadDefaultSSHConnection(ctx, true); rErr == nil && refreshed.URI != conn.URI {
+				if sshClient, sshErr := newSSHClient(ctx, refreshed); sshErr == nil {
+					return sshClient, nil
+				}
+			}
+		}
+	}
+
+	return nil, err
 }
 
 // NewClientWithOpts creates a new Podman client with customizable options.

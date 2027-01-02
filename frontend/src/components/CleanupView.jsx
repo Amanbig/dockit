@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { GetDiskUsage, PruneSystem } from '../../wailsjs/go/main/App';
 
-export default function CleanupView({ activeRuntime = 'docker' }) {
+export default function CleanupView({ activeRuntime = 'docker', isConnected = false }) {
   const [loading, setLoading] = useState(false);
   const [pruning, setPruning] = useState(false);
   const [pruningCategory, setPruningCategory] = useState(null); // 'quick' | 'custom' | 'containers' | 'images' | 'volumes' | 'buildCache' | null
@@ -49,7 +49,7 @@ export default function CleanupView({ activeRuntime = 'docker' }) {
 
   useEffect(() => {
     fetchDiskUsage();
-  }, [fetchDiskUsage, activeRuntime]);
+  }, [fetchDiskUsage, activeRuntime, isConnected]);
 
   const formatBytes = (bytes) => {
     if (!bytes || bytes <= 0) return '0 B';
