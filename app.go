@@ -844,7 +844,8 @@ func (a *App) SetAutoCheckUpdates(enabled bool) error {
 // to accurately determine if the user has a dark theme active.
 func (a *App) GetSystemTheme() string {
 	if goruntime.GOOS != "linux" {
-		return "dark"
+		// Return empty so the frontend falls back to prefers-color-scheme on macOS/Windows.
+		return ""
 	}
 	// 1. Check org.gnome.desktop.interface color-scheme
 	if out, err := exec.Command("gsettings", "get", "org.gnome.desktop.interface", "color-scheme").Output(); err == nil {
